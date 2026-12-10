@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pregnancy Week Tracker</title>
+<meta name="claude:search" content="A pregnancy week tracker with a monthly calendar that marks the start of each pregnancy week, shows the current week and due date, baby size and development, scans and vaccines, food tips, a kick counter, a hospital bag checklist and notes. Similar to pregnancy apps like BabyCenter or The Bump.">
+<meta name="theme-color" content="#d6567a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pregnancy">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8f6;--card:#fff;--tx:#3b2a2a;--mu:#8a7370;--ac:#d6567a;--ac2:#fbe1e8;--bd:#f0d9d6;--t1:#fde8d0;--t2:#e3f3e0;--t3:#e1e9fb;color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1516;--card:#271d1f;--tx:#f3e6e4;--mu:#b39a97;--ac:#ef7c9c;--ac2:#4a2a34;--bd:#3d2c2f;--t1:#4a3624;--t2:#27402a;--t3:#26334f}}
+:root[data-theme="dark"]{--bg:#1c1516;--card:#271d1f;--tx:#f3e6e4;--mu:#b39a97;--ac:#ef7c9c;--ac2:#4a2a34;--bd:#3d2c2f;--t1:#4a3624;--t2:#27402a;--t3:#26334f}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 12px}h2{font-size:1.1rem;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+.hero{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));text-align:center}
+.hero b{display:block;font-size:1.5rem;color:var(--ac)}.hero span{font-size:.8rem;color:var(--mu)}
+.bar{height:10px;background:var(--ac2);border-radius:9px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:var(--ac)}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+nav button,.btn{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on,.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+.tab{display:none}.tab.on{display:block}
+.cal-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.dow{text-align:center;font-size:.72rem;color:var(--mu)}
+.d{min-height:58px;border:1px solid var(--bd);border-radius:8px;padding:3px;font-size:.8rem;cursor:pointer;position:relative;background:var(--card)}
+.d.o{opacity:.35}.d.t1{background:var(--t1)}.d.t2{background:var(--t2)}.d.t3{background:var(--t3)}
+.d.today{outline:2px solid var(--ac)}.d.sel{box-shadow:inset 0 0 0 2px var(--tx)}
+.wk{display:block;margin-top:2px;background:var(--ac);color:#fff;border-radius:5px;font-size:.66rem;font-weight:700;text-align:center;padding:1px 0}
+.ev{display:block;font-size:.62rem;text-align:center;margin-top:2px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:.75rem;color:var(--mu);margin-top:8px}.leg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+ul{padding-left:20px;margin:6px 0}li{margin:3px 0}
+.ms{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--bd);padding:7px 0;font-size:.92rem}.ms:last-child{border:0}.ms em{color:var(--mu);font-style:normal;white-space:nowrap}
+textarea,input[type=text]{width:100%;font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.big{font-size:2.4rem;font-weight:700;color:var(--ac);text-align:center}
+.note{font-size:.78rem;color:var(--mu)}
+.btn[hidden]{display:none}
+label.ck{display:flex;gap:8px;align-items:center;padding:3px 0}
+</style>
+</head>
+<body>
+<main>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1>🤰 Pregnancy Week Tracker</h1><button class="btn pri" id="inst" hidden>Install app</button></div>
+<div class="card hero" id="hero"></div>
+<div class="card"><div id="prog"></div><div class="bar"><i id="barfill"></i></div><div class="note" id="tri"></div></div>
+<nav id="nav"></nav>
+
+<section class="tab on" id="t-cal">
+ <div class="card">
+  <div class="cal-h"><button class="btn" id="prev">‹</button><b id="mname"></b><button class="btn" id="next">›</button></div>
+  <div class="grid" id="dows"></div><div class="grid" id="cal"></div>
+  <div class="leg"><span><i style="background:var(--ac)"></i>Week start</span><span><i style="background:var(--t1)"></i>1st trimester</span><span><i style="background:var(--t2)"></i>2nd</span><span><i style="background:var(--t3)"></i>3rd</span><span>🌸 Due date</span></div>
+  <div style="margin-top:10px"><button class="btn" id="goto">Jump to today</button></div>
+ </div>
+ <div class="card" id="daybox"></div>
+</section>
+
+<section class="tab" id="t-baby"><div class="card" id="babybox"></div><div class="card"><h2>Food tips this trimester</h2><div id="food"></div></div></section>
+<section class="tab" id="t-care"><div class="card"><h2>Scans, tests and vaccines</h2><div id="ms"></div><p class="note">Typical schedule only. Your doctor decides what and when.</p></div></section>
+<section class="tab" id="t-tools">
+ <div class="card"><h2>Kick counter</h2><div class="big" id="kc">0</div><div style="text-align:center"><button class="btn pri" id="kick">+ Kick</button> <button class="btn" id="kreset">Reset</button></div><p class="note" id="klog"></p></div>
+ <div class="card"><h2>Hospital bag checklist</h2><div id="bag"></div></div>
+ <div class="card"><h2>Notes and questions for the doctor</h2><textarea id="notes" rows="6" placeholder="Write here… (saved on this device only)"></textarea></div>
+</section>
+<p class="note">Due date is Feb 17, 2027. Week numbers count from the last period date (May 10, 2026). This page is informational, not medical advice.</p>
+</main>
+<script>
+const LMP=new Date(2026,4,10),DAY=864e5,DUE=283;
+const days=d=>Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-LMP)/DAY);
+const addD=n=>new Date(2026,4,10+n);
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const $=id=>document.getElementById(id);
+const store={g(k,f){try{const v=localStorage.getItem(k);return v===null?f:JSON.parse(v)}catch(e){return f}},s(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SIZES=[[4,'poppy seed','Tiny ball of cells implants in the uterus.'],[6,'lentil','Heartbeat begins; neural tube forms.'],[8,'raspberry','Fingers and toes forming; moves in small ways.'],[10,'kumquat','All vital organs formed; now it grows.'],[12,'lime','Reflexes begin; fingernails appear.'],[14,'lemon','Facial expressions; may suck a thumb.'],[16,'avocado','Hears sounds; first flutters may be felt.'],[18,'bell pepper','Yawns and hiccups; movements get clearer.'],[20,'banana','Halfway point; the anatomy scan is due.'],[22,'papaya','Eyebrows and lashes; sense of touch grows.'],[24,'corn cob','Lungs developing; responds to loud sounds.'],[26,'spring onion','Eyes begin to open; regular sleep cycles.'],[28,'eggplant','Dreams (REM sleep); gains fat under the skin.'],[30,'cabbage','Brain grows quickly; bones harden.'],[32,'squash','Practises breathing; usually head-down soon.'],[34,'cantaloupe','Lungs mature; fits snug in the uterus.'],[36,'honeydew','Gains about 200 g a week; drops lower.'],[38,'leek','Considered early term; organs ready.'],[40,'watermelon','Full term. Baby can arrive any day.']];
+const MS=[[6,'Dating / viability scan (6–9 wk)'],[8,'Blood group, CBC, thyroid, infection screening'],[12,'NT scan and double marker (11–14 wk)'],[16,'Quad marker if the earlier screen was missed'],[20,'Anomaly scan (18–22 wk)'],[26,'Glucose tolerance test (24–28 wk)'],[28,'Tdap vaccine (27–36 wk); anti-D if Rh-negative'],[30,'Flu vaccine, any season; start kick counts'],[32,'Growth scan (28–34 wk)'],[36,'Group B strep test (35–37 wk); finalise hospital plan'],[38,'Weekly check-ups; pack the bag'],[40,'Due date; ask about induction plans']];
+const BAG=['Hospital ID and doctor reports','Insurance and admission papers','Loose cotton nightwear and front-open tops','Nursing bras and maternity pads','Toiletries, slippers, phone charger','Baby clothes, swaddles, diapers','Going-home outfit for baby','Car seat if driving'];
+const FOOD=[['Folate-rich foods (leafy greens, lentils), small frequent meals for nausea, ginger tea, plenty of water. Avoid raw papaya, unpasteurised dairy, raw meat or fish.','1'],['Iron (dates, spinach, jaggery, meat) with vitamin C, calcium (milk, ragi, curd), protein at every meal, nuts, omega-3 sources.','2'],['Fibre and fluids for constipation, smaller meals for heartburn, iron and calcium continue, dates in the final weeks. Limit sugary and salty foods.','3']];
+const tri=d=>d<91?1:d<189?2:3;
+const nav=[['cal','📅 Calendar'],['baby','👶 Baby'],['care','🩺 Scans'],['tools','🧰 Tools']];
+let view=new Date(),sel=new Date();
+function size(w){let r=SIZES[0];for(const s of SIZES)if(w>=s[0])r=s;return r}
+function hero(){const t=days(new Date()),w=Math.floor(t/7),dd=t%7,due=addD(DUE),left=DUE-t,pct=Math.max(0,Math.min(100,t/DUE*100));
+ $('hero').innerHTML=`<div><b>${w}w ${dd}d</b><span>Gestational age</span></div><div><b>Week ${w+1}</b><span>Current week</span></div><div><b>${left>0?left:0}</b><span>Days to go</span></div><div><b>${fmt(due)}</b><span>Due date</span></div>`;
+ $('prog').innerHTML=`<b>${pct.toFixed(0)}% complete</b> · Trimester ${tri(t)}`;$('barfill').style.width=pct+'%';
+ $('tri').textContent=`Last period: ${fmt(LMP)} · Trimester 2 starts ${fmt(addD(91))} · Trimester 3 starts ${fmt(addD(189))}`;
+ const [,fr,txt]=size(w);$('babybox').innerHTML=`<h2>Week ${w+1}: baby is about the size of a ${fr}</h2><p>${txt}</p><p class="note">Sizes are rough averages for ${size(w)[0]} weeks completed. Babies vary.</p><h2 style="margin-top:14px">Coming up</h2>`+[1,2,3,4].map(i=>{const x=Math.min(40,w+i);const z=size(x);return `<div class="ms"><span>Week ${x+1}: ${z[1]}</span><em>${fmt(addD(x*7))}</em></div>`}).join('');
+ $('food').innerHTML=`<p>${FOOD[tri(t)-1][0]}</p>`}
+function cal(){const y=view.getFullYear(),m=view.getMonth(),first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+ $('mname').textContent=first.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ let h='';const td=days(new Date());
+ for(let i=0;i<42;i++){const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i),n=days(d);
+  const inP=n>=0&&n<=DUE;let c='d'+(d.getMonth()!==m?' o':'')+(inP?' t'+tri(n):'')+(n===td?' today':'')+(d.toDateString()===sel.toDateString()?' sel':'');
+  let b='';if(inP&&n%7===0)b+=`<span class="wk">W${n/7+1}</span>`;if(n===DUE)b+='<span class="ev">🌸 Due</span>';if(n===0)b+='<span class="ev">LMP</span>';
+  h+=`<div class="${c}" data-t="${d.getTime()}">${d.getDate()}${b}</div>`}
+ $('cal').innerHTML=h;
+ $('cal').querySelectorAll('.d').forEach(e=>e.onclick=()=>{sel=new Date(+e.dataset.t);cal();day()})}
+function day(){const n=days(sel);let h=`<h2>${sel.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</h2>`;
+ if(n<0)h+='<p>Before the last period date.</p>';else if(n>DUE)h+=`<p>${n-DUE} days past the due date.</p>`;
+ else{const w=Math.floor(n/7);h+=`<p><b>Week ${w+1}</b> · ${w}w ${n%7}d · Trimester ${tri(n)} · ${DUE-n} days to go</p><p>Baby: size of a ${size(w)[1]}.</p>`}
+ $('daybox').innerHTML=h}
+function care(){const t=days(new Date());$('ms').innerHTML=MS.map(([w,txt])=>{const past=t>=w*7;return `<div class="ms" style="${past?'opacity:.55':''}"><span>${past?'✓ ':''}${txt}</span><em>${fmt(addD(w*7))}</em></div>`}).join('')}
+function tools(){let k=store.g('kicks',{d:'',n:0});const today=new Date().toDateString();if(k.d!==today)k={d:today,n:0};
+ const show=()=>{$('kc').textContent=k.n;$('klog').textContent=k.n>=10?'10 movements reached. Count again tomorrow.':'Aim for 10 movements within 2 hours. Call your doctor if movement clearly drops.'};
+ $('kick').onclick=()=>{k.n++;store.s('kicks',k);show()};$('kreset').onclick=()=>{k.n=0;store.s('kicks',k);show()};show();
+ const bag=store.g('bag',{});$('bag').innerHTML=BAG.map((x,i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${bag[i]?'checked':''}> ${x}</label>`).join('');
+ $('bag').querySelectorAll('input').forEach(e=>e.onchange=()=>{bag[e.dataset.i]=e.checked;store.s('bag',bag)});
+ $('notes').value=store.g('notes','');$('notes').oninput=e=>store.s('notes',e.target.value)}
+$('nav').innerHTML=nav.map(([id,l],i)=>`<button data-id="${id}" class="${i?'':'on'}">${l}</button>`).join('');
+$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+b.dataset.id))});
+$('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div class="dow">${x}</div>`).join('');
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
+$('goto').onclick=()=>{view=new Date();sel=new Date();cal();day()};
+hero();cal();day();care();tools();
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
