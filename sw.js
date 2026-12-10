@@ -1,5 +1,5 @@
-const CACHE='preg-tracker-v4';
-const FILES=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/apple-touch-icon.png','./icons/favicon-32.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
+const CACHE='preg-tracker-v5';
+const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./apple-touch-icon.png','./favicon-32.png','./icon-512.png','./icon-maskable-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
 });

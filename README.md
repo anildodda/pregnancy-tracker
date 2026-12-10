@@ -1,4 +1,2 @@
 # Pregnancy Week Tracker
-Static site (no build step). Works as an installable app (PWA) on phones.
-Files: index.html, manifest.webmanifest, sw.js, icons/
-See the chat instructions for deploying to GitHub Pages.
+Static site. All files go at the top level of the repo (no sub-folders).
