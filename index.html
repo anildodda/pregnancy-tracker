@@ -120,11 +120,11 @@ $('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div cla
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
 $('goto').onclick=()=>{view=new Date();sel=new Date();cal();day()};
-hero();cal();day();care();tools();
+[hero,cal,day,care,tools].forEach(f=>{try{f()}catch(e){console.error(e)}});
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true};
 addEventListener('appinstalled',()=>{$('inst').hidden=true});
-if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
 </body>
 </html>
