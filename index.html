@@ -46,6 +46,9 @@ textarea,input[type=text]{width:100%;font:inherit;background:var(--bg);color:var
 .big{font-size:2.4rem;font-weight:700;color:var(--ac);text-align:center}
 .note{font-size:.78rem;color:var(--mu)}
 .btn[hidden]{display:none}
+details{border-bottom:1px solid var(--bd);padding:8px 0}details:last-child{border:0}
+summary{cursor:pointer;font-weight:600}details p{margin:6px 0 2px;font-size:.92rem}
+.warn{background:var(--t1);border-radius:10px;padding:10px;font-size:.88rem}
 .mg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:340px;margin:10px auto}
 .mc{aspect-ratio:1;font-size:1.7rem;border:1px solid var(--bd);border-radius:12px;background:var(--ac2);color:var(--tx);cursor:pointer}
 .mc.up{background:var(--card)}.mc.ok{background:var(--t2)}
@@ -77,6 +80,12 @@ label.ck{display:flex;gap:8px;align-items:center;padding:3px 0}
 
 <section class="tab" id="t-baby"><div class="card" id="babybox"></div><div class="card"><h2>Food tips this trimester</h2><div id="food"></div></div></section>
 <section class="tab" id="t-care"><div class="card"><h2>Scans, tests and vaccines</h2><div id="ms"></div><p class="note">Typical schedule only. Your doctor decides what and when.</p></div></section>
+<section class="tab" id="t-ex">
+ <div class="card"><h2>🧘 Gentle exercises</h2><p id="extri"></p><p class="warn">Always check with your doctor before starting or continuing exercise, especially if there are any complications. Move at a comfortable pace and stop if something hurts.</p></div>
+ <div class="card"><h2>Suggested for this trimester</h2><div id="exlist"></div><p class="note">Tap an exercise to see how. Tick the ones you did today.</p></div>
+ <div class="card"><h2>Better to avoid</h2><ul><li>Lying flat on your back for long after the first trimester; use side-lying or a pillow wedge.</li><li>Contact or fall-risk activities, heavy lifting, hot yoga or very hot rooms.</li><li>Holding your breath, deep twists, or overstretching.</li><li>Exercising when very tired, dehydrated or after a heavy meal.</li></ul></div>
+ <div class="card"><h2>Stop and call your doctor if you have</h2><ul><li>Vaginal bleeding or leaking fluid</li><li>Dizziness, chest pain or trouble breathing</li><li>Headache, blurred vision or sudden swelling</li><li>Calf pain or swelling in one leg</li><li>Regular painful tightening or contractions</li><li>Less baby movement than usual</li></ul></div>
+</section>
 <section class="tab" id="t-tools">
  <div class="card"><h2>Kick counter</h2><div class="big" id="kc">0</div><div style="text-align:center"><button class="btn pri" id="kick">+ Kick</button> <button class="btn" id="kreset">Reset</button></div><p class="note" id="klog"></p></div>
  <div class="card"><h2>Hospital bag checklist</h2><div id="bag"></div></div>
@@ -103,7 +112,7 @@ const MS=[[6,'Dating / viability scan (6–9 wk)'],[8,'Blood group, CBC, thyroid
 const BAG=['Hospital ID and doctor reports','Insurance and admission papers','Loose cotton nightwear and front-open tops','Nursing bras and maternity pads','Toiletries, slippers, phone charger','Baby clothes, swaddles, diapers','Going-home outfit for baby','Car seat if driving'];
 const FOOD=[['Folate-rich foods (leafy greens, lentils), small frequent meals for nausea, ginger tea, plenty of water. Avoid raw papaya, unpasteurised dairy, raw meat or fish.','1'],['Iron (dates, spinach, jaggery, meat) with vitamin C, calcium (milk, ragi, curd), protein at every meal, nuts, omega-3 sources.','2'],['Fibre and fluids for constipation, smaller meals for heartburn, iron and calcium continue, dates in the final weeks. Limit sugary and salty foods.','3']];
 const tri=d=>d<91?1:d<189?2:3;
-const nav=[['cal','📅 Calendar'],['baby','👶 Baby'],['care','🩺 Scans'],['tools','🧰 Tools'],['fun','🎮 Fun']];
+const nav=[['cal','📅 Calendar'],['baby','👶 Baby'],['care','🩺 Scans'],['ex','🧘 Exercise'],['tools','🧰 Tools'],['fun','🎮 Fun']];
 let view=new Date(),sel=new Date();
 function size(w){let r=SIZES[0];for(const s of SIZES)if(w>=s[0])r=s;return r}
 function hero(){const t=days(new Date()),w=Math.floor(t/7),dd=t%7,due=addD(DUE),left=DUE-t,pct=Math.max(0,Math.min(100,t/DUE*100));
@@ -132,6 +141,23 @@ function tools(){let k=store.g('kicks',{d:'',n:0});const today=new Date().toDate
  const bag=store.g('bag',{});$('bag').innerHTML=BAG.map((x,i)=>`<label class="ck"><input type="checkbox" data-i="${i}" ${bag[i]?'checked':''}> ${x}</label>`).join('');
  $('bag').querySelectorAll('input').forEach(e=>e.onchange=()=>{bag[e.dataset.i]=e.checked;store.s('bag',bag)});
  $('notes').value=store.g('notes','');$('notes').oninput=e=>store.s('notes',e.target.value)}
+const EX=[
+['Walking','Walk at a pace where you can still talk. Wear supportive shoes and carry water.','20–30 minutes, most days',[1,2,3]],
+['Pelvic tilts','On hands and knees or standing against a wall, gently flatten your lower back, then release. Eases back ache.','10 reps, 1–2 times a day',[1,2,3]],
+['Cat-cow stretch','On hands and knees, round your back as you breathe out, then lift your chest gently as you breathe in. Move slowly.','8–10 slow breaths',[1,2,3]],
+['Pelvic floor squeezes (Kegels)','Squeeze the muscles you use to stop passing urine, hold 5 seconds, then relax 5 seconds. Do not hold your breath or tighten your belly.','10 reps, up to 3 times a day',[1,2,3]],
+['Seated shoulder and neck rolls','Sit tall, roll shoulders back slowly, then gently tilt your ear toward each shoulder.','10 rolls, 5 each side',[1,2,3]],
+['Side-lying leg lifts','Lie on your side with a pillow between knees and lift the top leg slowly. Good for hips and lower back.','10 lifts each side',[2,3]],
+['Supported squats','Hold a sturdy chair or wall, feet shoulder-width apart, and lower slowly as far as is comfortable. Keep heels down.','8–10 reps, rest between',[2,3]],
+['Butterfly stretch','Sit tall with soles of your feet together, knees supported by cushions. Let the knees relax down. No bouncing.','Hold 30 seconds, 2–3 times',[2,3]],
+['Birth ball hip circles','Sit on a stable exercise ball with feet wide and make slow circles with your hips. Have someone nearby for balance.','1–2 minutes each direction',[3]],
+['Slow birthing breaths','Breathe in through the nose for 4 counts and out through the mouth for 6. Practise relaxing your jaw and shoulders.','5 minutes daily',[1,2,3]],
+['Swimming or water walking','Water supports your weight and cools you down. Avoid slippery edges and very hot pools.','20 minutes, if your doctor agrees',[1,2,3]]];
+function ex(){const t=tri(days(new Date()));
+ $('extri').innerHTML='You are in <b>trimester '+t+'</b>. '+(t===1?'Keep it gentle and rest when tired.':t===2?'Energy is often better now. Avoid lying flat on your back.':'Keep sessions shorter, use support for balance, and focus on hips, pelvic floor and breathing.');
+ const today=new Date().toDateString();let dn=store.g('exdone',{d:'',i:{}});if(dn.d!==today)dn={d:today,i:{}};
+ $('exlist').innerHTML=EX.filter(e=>e[3].includes(t)).map(e=>{const i=EX.indexOf(e);return '<details><summary><input type="checkbox" data-i="'+i+'" '+(dn.i[i]?'checked':'')+' aria-label="Done today"> '+e[0]+'</summary><p>'+e[1]+'</p><p class="note">'+e[2]+'</p></details>'}).join('');
+ $('exlist').querySelectorAll('input').forEach(c=>{c.onclick=ev=>ev.stopPropagation();c.onchange=()=>{dn.i[c.dataset.i]=c.checked;store.s('exdone',dn)}})}
 function fun(){
  const E=['🍼','🧸','👶','🌙','⭐','🦋','🌸','🐥'];let open=[],lock=false,moves=0,done=0;
  const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
@@ -164,7 +190,7 @@ $('dows').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x=>`<div cla
 $('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal()};
 $('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal()};
 $('goto').onclick=()=>{view=new Date();sel=new Date();cal();day()};
-[hero,cal,day,care,tools,fun].forEach(f=>{try{f()}catch(e){console.error(e)}});
+[hero,cal,day,care,ex,tools,fun].forEach(f=>{try{f()}catch(e){console.error(e)}});
 let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('inst').hidden=true};
 addEventListener('appinstalled',()=>{$('inst').hidden=true});
