@@ -46,6 +46,19 @@ textarea,input[type=text]{width:100%;font:inherit;background:var(--bg);color:var
 .big{font-size:2.4rem;font-weight:700;color:var(--ac);text-align:center}
 .note{font-size:.78rem;color:var(--mu)}
 .btn[hidden]{display:none}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer;white-space:nowrap}
+.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+select{font:inherit;background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:7px}
+.mg.sm .mc{font-size:1.2rem}
+.sg{gap:0;max-width:280px}
+.sd{aspect-ratio:1;font-size:1.5rem;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+.sd.fx{background:var(--ac2);font-weight:700}.sd.on{outline:3px solid var(--ac)}
+.sd.rb{border-right:3px solid var(--tx)}.sd.bb{border-bottom:3px solid var(--tx)}
+.pad{aspect-ratio:1;border:0;border-radius:16px;opacity:.5;cursor:pointer}.pad.lit{opacity:1;transform:scale(1.05)}
+.p0{background:#e5484d}.p1{background:#3e63dd}.p2{background:#30a46c}.p3{background:#f5d90a}
+
 details{border-bottom:1px solid var(--bd);padding:8px 0}details:last-child{border:0}
 summary{cursor:pointer;font-weight:600}details p{margin:6px 0 2px;font-size:.92rem}
 .warn{background:var(--t1);border-radius:10px;padding:10px;font-size:.88rem}
@@ -92,11 +105,16 @@ label.ck{display:flex;gap:8px;align-items:center;padding:3px 0}
  <div class="card"><h2>Notes and questions for the doctor</h2><textarea id="notes" rows="6" placeholder="Write here… (saved on this device only)"></textarea></div>
 </section>
 <section class="tab" id="t-fun">
- <div class="card"><h2>🃏 Memory match</h2><div class="note">Find the pairs. Gentle on the mind, no timer. <span id="mm"></span></div><div class="mg" id="mgrid"></div><div style="text-align:center"><button class="btn" id="mnew">New game</button></div></div>
- <div class="card"><h2>🔤 Word scramble</h2><div class="sc" id="sw"></div><input type="text" id="sin" placeholder="Type the word" autocomplete="off"><div style="margin:8px 0"><button class="btn pri" id="scheck">Check</button> <button class="btn" id="shint">Hint</button> <button class="btn" id="snext">Next word</button></div><div class="msg" id="smsg"></div></div>
- <div class="card"><h2>🔢 Number pattern</h2><p id="pq" class="big" style="font-size:1.6rem"></p><div class="opts" id="po"></div><div class="msg" id="pmsg"></div><p class="note" id="pscore"></p></div>
- <div class="card"><h2>🌬️ Calm breathing</h2><div class="bw"><div class="bc" id="bc">Ready</div></div><div style="text-align:center"><button class="btn pri" id="bgo">Start</button></div><p class="note">Breathe in for 4 seconds, out for 6. Stop if you feel dizzy.</p></div>
- <div class="card"><h2>💬 Today's bonding idea</h2><p id="bond"></p><p class="note">Around the second half of pregnancy, babies can hear sounds, so talking or singing is a lovely routine.</p></div>
+<div class="chips" id="gnav"></div>
+<div class="card gc" id="g-mem"><h2>🃏 Memory match</h2><div class="row"><select id="mlv"><option value="0">Easy · 6 pairs</option><option value="1" selected>Medium · 8 pairs</option><option value="2">Hard · 10 pairs</option><option value="3">Expert · 12 pairs</option></select><select id="mth"><option value="0">Baby</option><option value="1">Animals</option><option value="2">Food</option><option value="3">Nature</option></select><button class="btn" id="mnew">New game</button></div><div class="note" id="mm"></div><div class="mg" id="mgrid"></div></div>
+<div class="card gc" id="g-wrd"><h2>🔤 Word scramble</h2><div class="row"><select id="wlv"><option value="0">Easy · short words</option><option value="1">Medium</option><option value="2">Hard · long words</option></select><span class="note" id="wst"></span></div><div class="sc" id="sw"></div><input type="text" id="sin" placeholder="Type the word" autocomplete="off"><div style="margin:8px 0"><button class="btn pri" id="scheck">Check</button> <button class="btn" id="shint">Hint</button> <button class="btn" id="snext">Next word</button></div><div class="msg" id="smsg"></div></div>
+<div class="card gc" id="g-num"><h2>🔢 Number pattern</h2><div class="row"><select id="nlv"><option value="0">Easy</option><option value="1">Medium</option><option value="2">Hard</option></select><button class="btn" id="nhint">Hint</button></div><p id="pq" class="big" style="font-size:1.5rem"></p><div class="opts" id="po"></div><div class="msg" id="pmsg"></div><p class="note" id="pscore"></p></div>
+<div class="card gc" id="g-sdk"><h2>🧩 Mini Sudoku</h2><div class="row"><select id="slv"><option value="0">Easy</option><option value="1">Medium</option><option value="2">Hard</option><option value="3">Expert</option></select><button class="btn" id="snew">New puzzle</button></div><div class="mg sg" id="sgrid"></div><div class="row" style="justify-content:center" id="spad"></div><div class="msg" id="sm"></div><div style="text-align:center"><button class="btn pri" id="sck">Check</button></div><p class="note">Tap a box, then a number. Each row, column and 2×2 box needs 1 to 4 with no repeats.</p></div>
+<div class="card gc" id="g-sim"><h2>🎵 Pattern memory</h2><div class="row"><select id="simlv"><option value="0">Slow</option><option value="1" selected>Normal</option><option value="2">Fast</option></select><button class="btn pri" id="sstart">Start</button></div><div class="mg sg" id="pads" style="gap:8px;max-width:240px"><button class="pad p0" id="sp0" aria-label="red"></button><button class="pad p1" id="sp1" aria-label="blue"></button><button class="pad p2" id="sp2" aria-label="green"></button><button class="pad p3" id="sp3" aria-label="yellow"></button></div><div class="msg" id="smsg2"></div><p class="note" id="sbest"></p></div>
+<div class="card gc" id="g-odd"><h2>🔍 Odd one out</h2><div class="row"><select id="olv"><option value="0">Easy · 3×3</option><option value="1" selected>Medium · 4×4</option><option value="2">Hard · 5×5</option></select></div><div class="mg" id="ogrid"></div><div class="msg" id="omsg"></div></div>
+<div class="card gc" id="g-qz"><h2>❓ Quick quiz</h2><div id="qbody"></div></div>
+<div class="card gc" id="g-calm"><h2>🌬️ Calm breathing</h2><div class="bw"><div class="bc" id="bc">Ready</div></div><div style="text-align:center"><button class="btn pri" id="bgo">Start</button></div><p class="note">Breathe in for 4 seconds, out for 6. Stop if you feel dizzy.</p></div>
+<div class="card"><h2>💬 Today's bonding idea</h2><p id="bond"></p><p class="note">Around the second half of pregnancy, babies can hear sounds, so talking or singing is a lovely routine.</p></div>
 </section>
 <p class="note">Due date is Feb 17, 2027. Week numbers count from the last period date (May 10, 2026). This page is informational, not medical advice.</p>
 </main>
@@ -159,29 +177,91 @@ function ex(){const t=tri(days(new Date()));
  $('exlist').innerHTML=EX.filter(e=>e[3].includes(t)).map(e=>{const i=EX.indexOf(e);return '<details><summary><input type="checkbox" data-i="'+i+'" '+(dn.i[i]?'checked':'')+' aria-label="Done today"> '+e[0]+'</summary><p>'+e[1]+'</p><p class="note">'+e[2]+'</p></details>'}).join('');
  $('exlist').querySelectorAll('input').forEach(c=>{c.onclick=ev=>ev.stopPropagation();c.onchange=()=>{dn.i[c.dataset.i]=c.checked;store.s('exdone',dn)}})}
 function fun(){
- const E=['🍼','🧸','👶','🌙','⭐','🦋','🌸','🐥'];let open=[],lock=false,moves=0,done=0;
- const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
- function mnew(){open=[];lock=false;moves=0;done=0;$('mm').textContent='';const g=$('mgrid');g.innerHTML='';
-  shuf(E.concat(E)).forEach(e=>{const b=document.createElement('button');b.className='mc';b.dataset.e=e;b.setAttribute('aria-label','card');
+ const rnd=a=>a[Math.floor(Math.random()*a.length)],ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+ const G=[['mem','🃏 Memory'],['wrd','🔤 Words'],['num','🔢 Numbers'],['sdk','🧩 Sudoku'],['sim','🎵 Pattern'],['odd','🔍 Odd one'],['qz','❓ Quiz'],['calm','🌬️ Calm']];
+ $('gnav').innerHTML=G.map(([i,l])=>'<button data-g="'+i+'">'+l+'</button>').join('');
+ const show=i=>{document.querySelectorAll('.gc').forEach(c=>c.style.display=c.id==='g-'+i?'block':'none');$('gnav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.g===i))};
+ $('gnav').querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.g));show('mem');
+ // Memory
+ const TH=[['🍼','🧸','👶','🌙','⭐','🦋','🌸','🐥','🎀','🧦','🚼','🛁'],['🐶','🐱','🐘','🦁','🐼','🐸','🦉','🐢','🐬','🦒','🐰','🦆'],['🍎','🍌','🍇','🥕','🥭','🍓','🥛','🍞','🍪','🍉','🥑','🍑'],['🌸','🌻','🍀','🌈','🌙','⭐','☀️','🌴','🍁','🌊','🦋','🌷']];
+ let open=[],lock=false,moves=0,done=0;
+ function mnew(){const lv=+$('mlv').value,np=[6,8,10,12][lv],cols=[4,4,5,6][lv];open=[];lock=false;moves=0;done=0;
+  $('mm').textContent='Best: '+store.g('mb'+lv,'–')+(store.g('mb'+lv,0)?' moves':'');
+  const g=$('mgrid');g.innerHTML='';g.style.gridTemplateColumns='repeat('+cols+',1fr)';g.style.maxWidth=[340,340,400,460][lv]+'px';g.classList.toggle('sm',lv>1);
+  const es=TH[+$('mth').value].slice(0,np);
+  shuf(es.concat(es)).forEach(e=>{const b=document.createElement('button');b.className='mc';b.dataset.e=e;b.setAttribute('aria-label','card');
    b.onclick=()=>{if(lock||b.classList.contains('up')||b.classList.contains('ok'))return;b.classList.add('up');b.textContent=e;open.push(b);
-    if(open.length===2){moves++;const[a,c]=open;if(a.dataset.e===c.dataset.e){a.className=c.className='mc ok';open=[];done++;if(done===8){const best=store.g('mbest',99);if(moves<best)store.s('mbest',moves);$('mm').textContent='Done in '+moves+' moves. Best: '+Math.min(best,moves)+'. 🎉'}}
+    if(open.length===2){moves++;const[a,c]=open;if(a.dataset.e===c.dataset.e){a.className=c.className='mc ok';open=[];done++;if(done===np){const best=store.g('mb'+lv,99);if(moves<best)store.s('mb'+lv,moves);$('mm').textContent='Done in '+moves+' moves 🎉 Best: '+Math.min(best,moves)}}
      else{lock=true;setTimeout(()=>{a.className=c.className='mc';a.textContent=c.textContent='';open=[];lock=false},800)}}};
    g.appendChild(b)})}
- $('mnew').onclick=mnew;mnew();
- const W=[['BABY','Our little one'],['CRADLE','Where baby sleeps'],['DIAPER','Changed often'],['LULLABY','Song at bedtime'],['STROLLER','Goes for walks'],['BLANKET','Keeps baby warm'],['MOTHER','Her love is endless'],['SMILE','Baby’s first joy'],['TEDDY','Soft toy'],['NURSERY','Baby’s room'],['BOTTLE','Milk holder'],['COZY','Warm and snug']];
- let cw=null;function snext(){let n;do{n=rnd(W)}while(n===cw);cw=n;let x;do{x=shuf(n[0].split('')).join('')}while(x===n[0]);$('sw').textContent=x;$('sin').value='';$('smsg').textContent=''}
- $('snext').onclick=snext;$('shint').onclick=()=>{$('smsg').textContent='Hint: '+cw[1]};
- $('scheck').onclick=()=>{const ok=$('sin').value.trim().toUpperCase()===cw[0];$('smsg').textContent=ok?'Correct! 🎉':'Try again, you are close 💛'};
- $('sin').onkeydown=e=>{if(e.key==='Enter')$('scheck').click()};snext();
- let ps=store.g('pscore',{c:0,t:0});
- function pnew(){const k=Math.floor(Math.random()*3),a=1+Math.floor(Math.random()*9),d=2+Math.floor(Math.random()*6);let seq,ans;
-  if(k===0){seq=[0,1,2,3].map(i=>a+d*i);ans=a+d*4}else if(k===1){seq=[0,1,2,3].map(i=>a*2**i);ans=a*16}else{seq=[1,2,3,4].map(i=>(i+a)**2);ans=(5+a)**2}
-  $('pq').textContent=seq.join(', ')+', ?';$('pmsg').textContent='';
-  const o=new Set([ans]);while(o.size<4)o.add(ans+Math.floor(Math.random()*13)-6||ans+7);
-  $('po').innerHTML='';shuf([...o]).forEach(v=>{const b=document.createElement('button');b.className='btn';b.textContent=v;b.onclick=()=>{ps.t++;if(v===ans){ps.c++;$('pmsg').textContent='Yes! 🎉';store.s('pscore',ps);$('pscore').textContent='Solved '+ps.c+' of '+ps.t+' tries';setTimeout(pnew,900)}else{store.s('pscore',ps);$('pmsg').textContent='Not quite. Try another.';$('pscore').textContent='Solved '+ps.c+' of '+ps.t+' tries'}};$('po').appendChild(b)})}
- $('pscore').textContent=ps.t?'Solved '+ps.c+' of '+ps.t+' tries':'';pnew();
+ $('mnew').onclick=mnew;$('mlv').onchange=$('mth').onchange=mnew;mnew();
+ // Words
+ const WB=[['BABY','SMILE','TEDDY','COZY','MILK','CUTE','TOES','HUGS','LOVE','SONG','TOYS','BOOK','MOON','STAR','DOLL','GIFT','NAPS','CARE'],['CRADLE','DIAPER','BOTTLE','BLANKET','MOTHER','FAMILY','CUDDLE','GIGGLE','BUBBLE','SLEEPY','FATHER','NURSERY','LULLABY','SUNRISE','WONDER'],['STROLLER','PACIFIER','TOGETHER','CHILDHOOD','HAPPINESS','BLESSING','BIRTHDAY','LULLABIES','SNUGGLES','TOMORROW','CELEBRATE','HEARTBEAT']];
+ let cw='',ws=0;
+ function wnext(){const L=WB[+$('wlv').value];let n;do{n=rnd(L)}while(n===cw);cw=n;let x;do{x=shuf(n.split('')).join('')}while(x===n);$('sw').textContent=x;$('sin').value='';$('smsg').textContent='';$('wst').textContent='Solved: '+ws}
+ $('wlv').onchange=$('snext').onclick=wnext;
+ $('shint').onclick=()=>{$('smsg').textContent='Starts with '+cw[0]+', '+cw.length+' letters'};
+ $('scheck').onclick=()=>{if($('sin').value.trim().toUpperCase()===cw){ws++;$('smsg').textContent='Correct! 🎉';setTimeout(wnext,1000)}else $('smsg').textContent='Try again, you are close 💛'};
+ $('sin').onkeydown=e=>{if(e.key==='Enter')$('scheck').click()};wnext();
+ // Numbers
+ let ps=store.g('pscore',{c:0,t:0}),cs=[];
+ function gen(lv){const t=rnd(lv===0?[0,1]:lv===1?[2,3,4]:[5,6,7]),a=ri(1,9);let f;
+  if(t===0){const d=ri(2,8);f=i=>a+d*i}
+  else if(t===1){const d=ri(2,7),s=40+ri(0,20);f=i=>s-d*i}
+  else if(t===2){const r=ri(2,3);f=i=>a*r**i}
+  else if(t===3){const o=ri(0,6);f=i=>(i+o+1)**2}
+  else if(t===4){const p=ri(5,9),q=ri(1,4);f=i=>a+Math.ceil(i/2)*p-Math.floor(i/2)*q}
+  else if(t===5){const s=[a%5+1,ri(1,5)];for(let i=2;i<6;i++)s.push(s[i-1]+s[i-2]);f=i=>s[i]}
+  else if(t===6){const k=ri(1,3);f=i=>a+k*i*(i+1)/2}
+  else{const o=ri(0,2);f=i=>(i+1+o)**3}
+  return [0,1,2,3,4,5].map(f)}
+ const upd=()=>{$('pscore').textContent=ps.t?'Solved '+ps.c+' of '+ps.t+' tries':''};
+ function pnew(){cs=gen(+$('nlv').value);const ans=cs[5];$('pq').textContent=cs.slice(0,5).join(', ')+', ?';$('pmsg').textContent='';
+  const o=new Set([ans]);while(o.size<4){const dl=ri(1,Math.max(6,Math.round(ans*.15)));o.add(ans+(Math.random()<.5?-dl:dl))}
+  $('po').innerHTML='';shuf([...o]).forEach(v=>{const b=document.createElement('button');b.className='btn';b.textContent=v;b.onclick=()=>{ps.t++;if(v===ans){ps.c++;$('pmsg').textContent='Yes! 🎉';setTimeout(pnew,900)}else $('pmsg').textContent='Not quite. Try another.';store.s('pscore',ps);upd()};$('po').appendChild(b)})}
+ $('nhint').onclick=()=>{$('pmsg').textContent='Look at the gaps: '+cs.slice(1,5).map((v,i)=>v-cs[i]).join(', ')+'. Or how each number is multiplied.'};
+ $('nlv').onchange=pnew;upd();pnew();
+ // Sudoku
+ let gv=[],fx=[],ss=-1;
+ function snew(){const k=[5,7,9,11][+$('slv').value],dg=shuf([1,2,3,4]);
+  let m=[0,1,2,3].map(r=>[0,1,2,3].map(c=>dg[(2*(r%2)+Math.floor(r/2)+c)%4]));
+  const rs=x=>{if(Math.random()<.5)[x[0],x[1]]=[x[1],x[0]];if(Math.random()<.5)[x[2],x[3]]=[x[3],x[2]];if(Math.random()<.5)x=[x[2],x[3],x[0],x[1]];return x},tp=x=>x[0].map((_,c)=>x.map(r=>r[c]));
+  m=tp(rs(tp(rs(m))));gv=m.flat();shuf([...Array(16).keys()]).slice(0,k).forEach(i=>gv[i]=0);fx=gv.map(v=>v>0);ss=-1;$('sm').textContent='';srender()}
+ function srender(){$('sgrid').innerHTML=gv.map((v,i)=>'<button class="sd'+(fx[i]?' fx':'')+(i===ss?' on':'')+(i%4===1?' rb':'')+(Math.floor(i/4)===1?' bb':'')+'" data-i="'+i+'">'+(v||'')+'</button>').join('');
+  $('sgrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!fx[i]){ss=i;srender()}})}
+ $('spad').innerHTML=[1,2,3,4].map(n=>'<button class="btn" data-n="'+n+'">'+n+'</button>').join('')+'<button class="btn" data-n="0">⌫</button>';
+ $('spad').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(ss>=0&&!fx[ss]){gv[ss]=+b.dataset.n;srender()}});
+ $('sck').onclick=()=>{if(gv.includes(0)){$('sm').textContent='Fill every box first.';return}const S=[];
+  for(let r=0;r<4;r++){S.push([0,1,2,3].map(c=>gv[r*4+c]));S.push([0,1,2,3].map(c=>gv[c*4+r]))}
+  for(let b=0;b<4;b++){const r0=Math.floor(b/2)*2,c0=(b%2)*2;S.push([0,1,2,3].map(j=>gv[(r0+Math.floor(j/2))*4+c0+j%2]))}
+  $('sm').textContent=S.every(s=>new Set(s).size===4)?'Solved! 🎉':'Some numbers repeat in a row, column or box.'};
+ $('snew').onclick=$('slv').onchange=snew;snew();
+ // Pattern memory
+ let sq=[],pos=0,busy=true,sp=600;
+ const flash=(i,ms)=>{const p=$('sp'+i);p.classList.add('lit');setTimeout(()=>p.classList.remove('lit'),ms)};
+ function play(){busy=true;pos=0;$('smsg2').textContent='Watch…';sq.forEach((v,k)=>setTimeout(()=>flash(v,sp*.7),(k+1)*sp));setTimeout(()=>{busy=false;$('smsg2').textContent='Your turn'},(sq.length+1)*sp)}
+ const sb=()=>{$('sbest').textContent='Best: '+store.g('simb',0)+' rounds'};sb();
+ $('sstart').onclick=()=>{sp=[800,600,420][+$('simlv').value];sq=[ri(0,3)];play()};
+ [0,1,2,3].forEach(i=>$('sp'+i).onclick=()=>{if(busy)return;flash(i,200);
+  if(i!==sq[pos]){busy=true;const r=sq.length-1;if(r>store.g('simb',0))store.s('simb',r);sb();$('smsg2').textContent='You reached round '+r+'. Press Start to try again 💛';sq=[];return}
+  pos++;if(pos===sq.length){busy=true;$('smsg2').textContent='Nice! 👏';sq.push(ri(0,3));setTimeout(play,900)}});
+ // Odd one out
+ const OP=[['🍎','🍅'],['🐶','🐱'],['🌸','🌼'],['🕐','🕑'],['😀','😃'],['⭐','🌟'],['🍓','🍒'],['🧸','🐻'],['🌙','🌛'],['💙','💜'],['🐥','🐤'],['🍊','🍋']];
+ let os=0;
+ function onew(){const n=[3,4,5][+$('olv').value],pr=shuf(rnd(OP)),odd=ri(0,n*n-1),g=$('ogrid');g.style.gridTemplateColumns='repeat('+n+',1fr)';g.classList.toggle('sm',n>3);g.innerHTML='';
+  for(let i=0;i<n*n;i++){const c=document.createElement('button');c.className='mc up';c.textContent=i===odd?pr[1]:pr[0];c.onclick=()=>{if(i===odd){os++;$('omsg').textContent='Found it! 🎉 Score '+os;setTimeout(onew,900)}else $('omsg').textContent='Look again 💛'};g.appendChild(c)}}
+ $('olv').onchange=onew;onew();
+ // Quiz
+ const QS=[['How many weeks is a full-term pregnancy usually?',['30','36','40','48'],2],['Which vitamin is commonly advised before and during early pregnancy?',['Folic acid','Vitamin K','Vitamin B1','Vitamin E'],0],['How many trimesters are there in pregnancy?',['2','3','4','5'],1],['About how many hours a day does a newborn sleep?',['6 to 8','10 to 12','14 to 17','20 to 22'],2],['Which planet is called the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1],['How many bones does an adult human have?',['106','156','206','306'],2],['Which is the largest ocean?',['Atlantic','Indian','Arctic','Pacific'],3],['Which famous monument stands in the old city of Hyderabad?',['Charminar','Red Fort','Gateway of India','Qutub Minar'],0],['How many days are there in a leap year?',['364','365','366','367'],2],['What is a baby cat called?',['Cub','Kitten','Calf','Pup'],1],['Which nutrient helps build baby’s bones?',['Calcium','Sugar','Salt','Caffeine'],0],['About how many weeks along can a baby’s heartbeat usually be seen on a scan?',['2','6','12','20'],1],['Which is the national bird of India?',['Sparrow','Parrot','Peacock','Crow'],2],['How many colours are there in a rainbow?',['5','6','7','8'],2],['Which gas do plants take in from the air?',['Oxygen','Carbon dioxide','Helium','Neon'],1],['How many weeks are in a year?',['48','50','52','54'],2],['Which organ pumps blood around the body?',['Liver','Lungs','Brain','Heart'],3],['What is the kick counter used to keep track of?',['Baby’s movements','Mother’s weight','Room temperature','Sleep time'],0]];
+ let qi=[],qn=0,qsc=0;
+ function qstart(){qi=shuf(QS).slice(0,5);qn=0;qsc=0;qshow()}
+ function qshow(){if(qn>=5){$('qbody').innerHTML='<p class="big">'+qsc+' / 5</p><p style="text-align:center">'+(qsc>=4?'Brilliant! 🌟':'Nice try! 💛')+'</p><div style="text-align:center"><button class="btn pri" id="qagain">Play again</button></div>';$('qagain').onclick=qstart;return}
+  const [q,o,c]=qi[qn];$('qbody').innerHTML='<p><b>'+(qn+1)+'/5</b> '+q+'</p><div class="opts" id="qo"></div><div class="msg" id="qm"></div>';
+  shuf(o.map((t,i)=>[t,i===c])).forEach(([t,ok])=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>{if($('qo').dataset.d)return;$('qo').dataset.d=1;if(ok){qsc++;$('qm').textContent='Correct! 🎉'}else $('qm').textContent='Answer: '+o[c];setTimeout(()=>{qn++;qshow()},1400)};$('qo').appendChild(b)})}
+ qstart();
+ // Calm breathing
  let br=null;$('bgo').onclick=()=>{const c=$('bc');if(br){clearTimeout(br);br=null;c.className='bc';c.textContent='Ready';$('bgo').textContent='Start';return}
-  $('bgo').textContent='Stop';const cyc=()=>{c.className='bc in';c.textContent='In';br=setTimeout(()=>{c.className='bc out';c.textContent='Out';br=setTimeout(cyc,6000)},4000)};setTimeout(()=>{if(br!==null)cyc()},50);br=setTimeout(()=>{},0)};
+  $('bgo').textContent='Stop';const cyc=()=>{c.className='bc in';c.textContent='In';br=setTimeout(()=>{c.className='bc out';c.textContent='Out';br=setTimeout(cyc,6000)},4000)};br=setTimeout(cyc,50)};
  const B=['Tell baby about your day, even the small things.','Hum or sing a favourite song softly.','Read a page of a story aloud to the bump.','Write a short letter to your baby.','Play calm music and gently rub your belly.','Tell baby one thing you are excited to show them.','Take a slow walk and describe what you see.','Share the baby’s name ideas out loud with your partner and baby.'];
  $('bond').textContent=B[Math.floor(Date.now()/DAY)%B.length]}
 $('nav').innerHTML=nav.map(([id,l],i)=>`<button data-id="${id}" class="${i?'':'on'}">${l}</button>`).join('');
